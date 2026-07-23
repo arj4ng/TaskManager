@@ -112,6 +112,21 @@ class MainViewModel(
             }
         }
     }
+
+    // TODO: ┏━ TASK #2.3 | #659
+    // TODO: ┗━ ToDos der Datenbank hinzufügen
+
+    // Hier speichert ViewModel neue Aufgaben
+    fun addTask(title: String) {
+        val trimmedTitle = title.trim()
+
+        if (trimmedTitle.isNotEmpty()) {
+            viewModelScope.launch {
+                val task = Task(title = trimmedTitle)
+                taskDao.insertTask(task)
+            }
+        }
+    }
 }
 
 

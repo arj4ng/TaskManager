@@ -28,20 +28,27 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -87,6 +94,7 @@ class MainActivity : ComponentActivity() {
                     showDoneTasks = showDoneTasks,
                     appStartCount = appStartCount,
                     tasks = tasks,
+                    onAddTask = mainViewModel::addTask,
                     onShowDoneTasksChange = mainViewModel::updateShowDoneTasks
                 )
             }
@@ -104,8 +112,11 @@ fun TaskManagerScreen(
     showDoneTasks: Boolean,
     appStartCount: Int,
     tasks: List<Task>,
+    onAddTask: (String) -> Unit,
     onShowDoneTasksChange: (Boolean) -> Unit
 ) {
+    var taskTitle by remember { mutableStateOf("") }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -156,7 +167,22 @@ fun TaskManagerScreen(
         // Hier zeigt UI gespeicherte Aufgaben
         TaskList(
             tasks = tasks,
-            modifier = Modifier.padding(top = 24.dp)
+            modifier = Modifier
+                .weight(1f)
+                .padding(top = 24.dp)
+        )
+
+        // TODO: ┏━ TASK #2.3 | #659
+        // TODO: ┗━ ToDos der Datenbank hinzufügen
+
+        // Hier erstellt UI neue Aufgaben
+        TaskAdd(
+            text = taskTitle,
+            onValueChange = { taskTitle = it },
+            onAddTask = onAddTask,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 24.dp)
         )
     }
 }
@@ -218,6 +244,44 @@ fun TaskList(
 }
 
 
+// TODO: ┏━ TASK #2.3 | #659
+// TODO: ┗━ ToDos der Datenbank hinzufügen
+
+// Hier nimmt UI neue Aufgaben an
+@Composable
+fun TaskAdd(
+    text: String,
+    onValueChange: (String) -> Unit,
+    onAddTask: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextField(
+            value = text,
+            onValueChange = onValueChange,
+            modifier = Modifier.weight(1f),
+            placeholder = {
+                Text("Titel eingeben...")
+            }
+        )
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        Button(
+            onClick = {
+                onAddTask(text)
+                onValueChange("")
+            }
+        ) {
+            Text("ToDo erstellen")
+        }
+    }
+}
+
+
 @Preview(showBackground = true)
 @Composable
 fun TaskManagerScreenPreview() {
@@ -229,6 +293,7 @@ fun TaskManagerScreenPreview() {
                 Task(title = "E-Mail beantworten"),
                 Task(title = "Meeting planen")
             ),
+            onAddTask = {},
             onShowDoneTasksChange = {}
         )
     }
