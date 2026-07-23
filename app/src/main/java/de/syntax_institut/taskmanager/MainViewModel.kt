@@ -23,6 +23,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -42,6 +43,7 @@ class MainViewModel(
 ) : ViewModel() {
 
     private val showDoneTasksKey = booleanPreferencesKey("show_done_tasks")
+    private val appStartCountKey = intPreferencesKey("app_start_count")
 
 
     // TODO: ┏━ TASK #1.2 | #654
@@ -58,6 +60,20 @@ class MainViewModel(
             initialValue = false
         )
 
+    // TODO: ┏━ TASK #1.4 | #656
+    // TODO: ┗━ App-Aufrufe tracken und anzeigen
+
+    // Hier lädt ViewModel gezählte App Starts
+    val appStartCount: StateFlow<Int> = dataStore.data
+        .map { preferences ->
+            preferences[appStartCountKey] ?: 0
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = 0
+        )
+
     // TODO: ┏━ TASK #1.3 | #655
     // TODO: ┗━ Gespeicherten Wert ändern
 
@@ -66,6 +82,19 @@ class MainViewModel(
         viewModelScope.launch {
             dataStore.edit { preferences ->
                 preferences[showDoneTasksKey] = isChecked
+            }
+        }
+    }
+
+    // TODO: ┏━ TASK #1.4 | #656
+    // TODO: ┗━ App-Aufrufe tracken und anzeigen
+
+    // Hier erhöht ViewModel jeden App Start
+    fun increaseAppStartCount() {
+        viewModelScope.launch {
+            dataStore.edit { preferences ->
+                val currentAppStartCount = preferences[appStartCountKey] ?: 0
+                preferences[appStartCountKey] = currentAppStartCount + 1
             }
         }
     }

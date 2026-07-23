@@ -26,8 +26,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -58,6 +60,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        mainViewModel.increaseAppStartCount()
         setContent {
             TaskManagerTheme {
                 // TODO: ┏━ TASK #1.2 | #654
@@ -65,9 +68,11 @@ class MainActivity : ComponentActivity() {
 
                 // Hier verbindet UI den Switch mit dem StateFlow
                 val showDoneTasks by mainViewModel.showDoneTasks.collectAsState()
+                val appStartCount by mainViewModel.appStartCount.collectAsState()
 
                 TaskManagerScreen(
                     showDoneTasks = showDoneTasks,
+                    appStartCount = appStartCount,
                     onShowDoneTasksChange = mainViewModel::updateShowDoneTasks
                 )
             }
@@ -83,35 +88,51 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun TaskManagerScreen(
     showDoneTasks: Boolean,
+    appStartCount: Int,
     onShowDoneTasksChange: (Boolean) -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFFAF8FF))
-            .padding(start = 18.dp, top = 92.dp, end = 18.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(start = 18.dp, top = 92.dp, end = 18.dp)
     ) {
-        Text(
-            text = if (showDoneTasks) "Erledigte Todo's" else "Alle ToDo's",
-            style = MaterialTheme.typography.headlineSmall,
-            color = Color(0xFF24232B)
-        )
-
-        // TODO: ┏━ TASK #1.3 | #655
-        // TODO: ┗━ Gespeicherten Wert ändern
-
-        // Hier speichert Switch jede Änderung
-        Switch(
-            checked = showDoneTasks,
-            onCheckedChange = onShowDoneTasksChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = Color(0xFF314C84),
-                uncheckedThumbColor = Color(0xFF6B6D76),
-                uncheckedTrackColor = Color(0xFFE2E3EC),
-                uncheckedBorderColor = Color(0xFF6B6D76)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = if (showDoneTasks) "Erledigte Todo's" else "Alle ToDo's",
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color(0xFF24232B)
             )
+
+            // TODO: ┏━ TASK #1.3 | #655
+            // TODO: ┗━ Gespeicherten Wert ändern
+
+            // Hier speichert Switch jede Änderung
+            Switch(
+                checked = showDoneTasks,
+                onCheckedChange = onShowDoneTasksChange,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = Color.White,
+                    checkedTrackColor = Color(0xFF314C84),
+                    uncheckedThumbColor = Color(0xFF6B6D76),
+                    uncheckedTrackColor = Color(0xFFE2E3EC),
+                    uncheckedBorderColor = Color(0xFF6B6D76)
+                )
+            )
+        }
+
+        // TODO: ┏━ TASK #1.4 | #656
+        // TODO: ┗━ App-Aufrufe tracken und anzeigen
+
+        // Hier zeigt UI gezählte App Starts
+        Text(
+            modifier = Modifier.padding(top = 24.dp),
+            text = "App Aufrufe: $appStartCount",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color(0xFF4D505B)
         )
     }
 }
@@ -123,6 +144,7 @@ fun TaskManagerScreenPreview() {
     TaskManagerTheme {
         TaskManagerScreen(
             showDoneTasks = false,
+            appStartCount = 3,
             onShowDoneTasksChange = {}
         )
     }
