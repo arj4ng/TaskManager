@@ -69,11 +69,14 @@ val ComponentActivity.dataStore by preferencesDataStore(name = "user_settings")
 // Hier verbindet Activity UI mit Datastore
 class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels {
-        val taskDao = TaskDatabase.getDatabase(this).taskDao()
+        val database = TaskDatabase.getDatabase(this)
+        val taskDao = database.taskDao()
+        val userDao = database.userDao()
 
         MainViewModelFactory(
             dataStore = dataStore,
-            taskDao = taskDao
+            taskDao = taskDao,
+            userDao = userDao
         )
     }
 

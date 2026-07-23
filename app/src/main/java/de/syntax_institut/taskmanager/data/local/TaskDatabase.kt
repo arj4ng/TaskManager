@@ -30,13 +30,19 @@ import androidx.room.RoomDatabase
 
 // Hier erstellt Room die lokale Datenbank
 @Database(
-    entities = [Task::class],
-    version = 3,
+    entities = [Task::class, User::class],
+    version = 4,
     exportSchema = false
 )
 abstract class TaskDatabase : RoomDatabase() {
 
     abstract fun taskDao(): TaskDao
+
+    // TODO: ┏━ TASK #4.1 | #665
+    // TODO: ┗━ User Entity hinzufügen
+
+    // Hier gibt Datenbank Zugriff auf Nutzer
+    abstract fun userDao(): UserDao
 
     companion object {
         private var instance: TaskDatabase? = null

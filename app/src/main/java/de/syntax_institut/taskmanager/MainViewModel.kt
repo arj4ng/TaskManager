@@ -29,6 +29,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import de.syntax_institut.taskmanager.data.local.Task
 import de.syntax_institut.taskmanager.data.local.TaskDao
+import de.syntax_institut.taskmanager.data.local.User
+import de.syntax_institut.taskmanager.data.local.UserDao
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -42,11 +44,16 @@ import kotlinx.coroutines.launch
 // Hier hält ViewModel den Datastore bereit
 class MainViewModel(
     private val dataStore: DataStore<Preferences>,
-    private val taskDao: TaskDao
+    private val taskDao: TaskDao,
+    private val userDao: UserDao
 ) : ViewModel() {
 
     private val showDoneTasksKey = booleanPreferencesKey("show_done_tasks")
     private val appStartCountKey = intPreferencesKey("app_start_count")
+
+    init {
+        insertDefaultUser()
+    }
 
 
     // TODO: ┏━ TASK #1.2 | #654
@@ -182,6 +189,20 @@ class MainViewModel(
             }
         }
     }
+
+    // TODO: ┏━ TASK #4.1 | #665
+    // TODO: ┗━ User Entity hinzufügen
+
+    // Hier legt ViewModel festen Nutzer an
+    private fun insertDefaultUser() {
+        viewModelScope.launch {
+            val user = User(
+                id = 0,
+                name = "Bob"
+            )
+            userDao.insertUser(user)
+        }
+    }
 }
 
 
@@ -191,14 +212,16 @@ class MainViewModel(
 // Hier erstellt Factory das ViewModel mit Datastore
 class MainViewModelFactory(
     private val dataStore: DataStore<Preferences>,
-    private val taskDao: TaskDao
+    private val taskDao: TaskDao,
+    private val userDao: UserDao
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return MainViewModel(
             dataStore = dataStore,
-            taskDao = taskDao
+            taskDao = taskDao,
+            userDao = userDao
         ) as T
     }
 }
