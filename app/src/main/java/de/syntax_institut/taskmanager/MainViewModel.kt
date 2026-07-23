@@ -31,6 +31,7 @@ import de.syntax_institut.taskmanager.data.local.Task
 import de.syntax_institut.taskmanager.data.local.TaskDao
 import de.syntax_institut.taskmanager.data.local.User
 import de.syntax_institut.taskmanager.data.local.UserDao
+import de.syntax_institut.taskmanager.data.local.UserTaskCrossRef
 import de.syntax_institut.taskmanager.data.local.UserWithTasks
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -158,18 +159,27 @@ class MainViewModel(
     // TODO: ┗━ ToDos der Datenbank hinzufügen
 
     // Hier speichert ViewModel neue Aufgaben
-    fun addTask(title: String, deadline: String, userId: Int = 0) {
+    fun addTask(title: String, deadline: String, userIds: List<Int> = listOf(0)) {
         val trimmedTitle = title.trim()
         val trimmedDeadline = deadline.trim()
+        val selectedUserIds = if (userIds.isEmpty()) listOf(0) else userIds
 
         if (trimmedTitle.isNotEmpty()) {
             viewModelScope.launch {
                 val task = Task(
                     title = trimmedTitle,
                     deadline = trimmedDeadline,
-                    userId = userId
+                    userId = selectedUserIds.first()
                 )
-                taskDao.insertTask(task)
+                val taskId = taskDao.insertTask(task).toInt()
+
+                selectedUserIds.forEach { userId ->
+                    val userTaskCrossRef = UserTaskCrossRef(
+                        userId = userId,
+                        taskId = taskId
+                    )
+                    taskDao.insertUserTaskCrossRef(userTaskCrossRef)
+                }
             }
         }
     }

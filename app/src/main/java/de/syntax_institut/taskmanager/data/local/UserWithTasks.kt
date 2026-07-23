@@ -20,6 +20,7 @@ package de.syntax_institut.taskmanager.data.local
 // TODO: ╚═════════════════════╝
 
 import androidx.room.Embedded
+import androidx.room.Junction
 import androidx.room.Relation
 
 
@@ -30,9 +31,19 @@ import androidx.room.Relation
 data class UserWithTasks(
     @Embedded
     val user: User,
+
+    // TODO: ┏━ TASK #4.5 | #669
+    // TODO: ┗━ ToDos an mehreren User verteilen
+
+    // Hier lädt Relation Aufgaben über Zwischentabelle
     @Relation(
         parentColumn = "id",
-        entityColumn = "userId"
+        entityColumn = "id",
+        associateBy = Junction(
+            value = UserTaskCrossRef::class,
+            parentColumn = "userId",
+            entityColumn = "taskId"
+        )
     )
     val tasks: List<Task>
 )

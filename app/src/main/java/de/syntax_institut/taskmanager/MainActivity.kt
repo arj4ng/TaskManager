@@ -138,7 +138,7 @@ fun TaskManagerScreen(
     doneTasks: List<Task>,
     users: List<User>,
     usersWithTasks: List<UserWithTasks>,
-    onAddTask: (String, String, Int) -> Unit,
+    onAddTask: (String, String, List<Int>) -> Unit,
     onAddUser: (String) -> Unit,
     onDeleteTask: (Task) -> Unit,
     onToggleTaskDone: (Task) -> Unit,
@@ -148,7 +148,7 @@ fun TaskManagerScreen(
     var taskTitle by remember { mutableStateOf("") }
     var taskDeadline by remember { mutableStateOf("") }
     var userName by remember { mutableStateOf("") }
-    var selectedUserId by remember { mutableStateOf(0) }
+    var selectedUserIds by remember { mutableStateOf(listOf(0)) }
     var isAddViewVisible by remember { mutableStateOf(false) }
     var selectedTask by remember { mutableStateOf<Task?>(null) }
     var editedTask by remember { mutableStateOf<Task?>(null) }
@@ -259,14 +259,21 @@ fun TaskManagerScreen(
                     title = taskTitle,
                     deadline = taskDeadline,
                     users = users,
-                    selectedUserId = selectedUserId,
+                    selectedUserIds = selectedUserIds,
                     onTitleChange = { taskTitle = it },
                     onDeadlineChange = { taskDeadline = it },
-                    onSelectedUserChange = { userId -> selectedUserId = userId },
+                    onSelectedUserChange = { userId ->
+                        selectedUserIds = if (selectedUserIds.contains(userId)) {
+                            selectedUserIds - userId
+                        } else {
+                            selectedUserIds + userId
+                        }
+                    },
                     onAddTask = {
-                        onAddTask(taskTitle, taskDeadline, selectedUserId)
+                        onAddTask(taskTitle, taskDeadline, selectedUserIds)
                         taskTitle = ""
                         taskDeadline = ""
+                        selectedUserIds = listOf(0)
                         isAddViewVisible = false
                     },
                     onBack = { isAddViewVisible = false },
@@ -593,7 +600,7 @@ fun TaskCreateView(
     title: String,
     deadline: String,
     users: List<User>,
-    selectedUserId: Int,
+    selectedUserIds: List<Int>,
     onTitleChange: (String) -> Unit,
     onDeadlineChange: (String) -> Unit,
     onSelectedUserChange: (Int) -> Unit,
@@ -653,7 +660,7 @@ fun TaskCreateView(
                 Button(
                     onClick = { onSelectedUserChange(user.id) }
                 ) {
-                    Text(if (user.id == selectedUserId) "[${user.name}]" else user.name)
+                    Text(if (selectedUserIds.contains(user.id)) "[${user.name}]" else user.name)
                 }
             }
         }

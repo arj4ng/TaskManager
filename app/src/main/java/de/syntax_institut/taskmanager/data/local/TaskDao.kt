@@ -45,7 +45,14 @@ interface TaskDao {
     fun getDoneTasks(): Flow<List<Task>>
 
     @Insert
-    suspend fun insertTask(task: Task)
+    suspend fun insertTask(task: Task): Long
+
+    // TODO: ┏━ TASK #4.5 | #669
+    // TODO: ┗━ ToDos an mehreren User verteilen
+
+    // Hier speichert DAO Nutzer Aufgaben Verbindung
+    @Insert
+    suspend fun insertUserTaskCrossRef(userTaskCrossRef: UserTaskCrossRef)
 
     @Delete
     suspend fun deleteTask(task: Task)

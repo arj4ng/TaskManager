@@ -30,8 +30,8 @@ import androidx.room.RoomDatabase
 
 // Hier erstellt Room die lokale Datenbank
 @Database(
-    entities = [Task::class, User::class],
-    version = 5,
+    entities = [Task::class, User::class, UserTaskCrossRef::class],
+    version = 6,
     exportSchema = false
 )
 abstract class TaskDatabase : RoomDatabase() {
