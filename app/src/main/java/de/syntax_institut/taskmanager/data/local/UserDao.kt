@@ -22,6 +22,9 @@ package de.syntax_institut.taskmanager.data.local
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
 
 
 // TODO: ┏━ TASK #4.1 | #665
@@ -33,4 +36,12 @@ interface UserDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertUser(user: User)
+
+    // TODO: ┏━ TASK #4.2 | #666
+    // TODO: ┗━ Beziehung erstellen
+
+    // Hier lädt DAO Nutzer mit Aufgaben
+    @Transaction
+    @Query("SELECT * FROM users")
+    fun getUsersWithTasks(): Flow<List<UserWithTasks>>
 }

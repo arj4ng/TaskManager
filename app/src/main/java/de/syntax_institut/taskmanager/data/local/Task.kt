@@ -43,5 +43,11 @@ data class Task(
     // TODO: ┗━ ToDos updaten
 
     // Hier speichert Entity erledigten Zustand
-    val isDone: Boolean = false
+    val isDone: Boolean = false,
+
+    // TODO: ┏━ TASK #4.2 | #666
+    // TODO: ┗━ Beziehung erstellen
+
+    // Hier verbindet Aufgabe festen Nutzer
+    val userId: Int = 0
 )

@@ -20,6 +20,7 @@ package de.syntax_institut.taskmanager
 // TODO: ╚═════════════════════╝
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -94,6 +95,13 @@ class MainActivity : ComponentActivity() {
                 val appStartCount by mainViewModel.appStartCount.collectAsState()
                 val tasks by mainViewModel.tasks.collectAsState()
                 val doneTasks by mainViewModel.doneTasks.collectAsState()
+                val usersWithTasks by mainViewModel.usersWithTasks.collectAsState()
+
+                // TODO: ┏━ TASK #4.2 | #666
+                // TODO: ┗━ Beziehung erstellen
+
+                // Hier prüft Logcat Nutzer mit Aufgaben
+                Log.d("userAndTasks", usersWithTasks.toString())
 
                 TaskManagerScreen(
                     showDoneTasks = showDoneTasks,

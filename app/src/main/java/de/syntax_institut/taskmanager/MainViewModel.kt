@@ -31,6 +31,7 @@ import de.syntax_institut.taskmanager.data.local.Task
 import de.syntax_institut.taskmanager.data.local.TaskDao
 import de.syntax_institut.taskmanager.data.local.User
 import de.syntax_institut.taskmanager.data.local.UserDao
+import de.syntax_institut.taskmanager.data.local.UserWithTasks
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -86,6 +87,17 @@ class MainViewModel(
 
     // Hier lädt ViewModel erledigte Aufgaben
     val doneTasks: StateFlow<List<Task>> = taskDao.getDoneTasks()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+
+    // TODO: ┏━ TASK #4.2 | #666
+    // TODO: ┗━ Beziehung erstellen
+
+    // Hier lädt ViewModel Nutzer mit Aufgaben
+    val usersWithTasks: StateFlow<List<UserWithTasks>> = userDao.getUsersWithTasks()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
