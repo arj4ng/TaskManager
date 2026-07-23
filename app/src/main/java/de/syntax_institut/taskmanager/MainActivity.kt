@@ -25,6 +25,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -112,10 +113,13 @@ fun TaskManagerScreen(
     showDoneTasks: Boolean,
     appStartCount: Int,
     tasks: List<Task>,
-    onAddTask: (String) -> Unit,
+    onAddTask: (String, String) -> Unit,
     onShowDoneTasksChange: (Boolean) -> Unit
 ) {
     var taskTitle by remember { mutableStateOf("") }
+    var taskDeadline by remember { mutableStateOf("") }
+    var isAddViewVisible by remember { mutableStateOf(false) }
+    var selectedTask by remember { mutableStateOf<Task?>(null) }
 
     Column(
         modifier = Modifier
@@ -161,29 +165,71 @@ fun TaskManagerScreen(
             color = Color(0xFF4D505B)
         )
 
-        // TODO: ┏━ TASK #2.2 | #658
-        // TODO: ┗━ ToDos aus Datenbank anzeigen
+        when {
+            selectedTask != null -> {
+                // TODO: ┏━ TASK #2.4 | #660
+                // TODO: ┗━ ToDo erweitern und weitere Views
 
-        // Hier zeigt UI gespeicherte Aufgaben
-        TaskList(
-            tasks = tasks,
-            modifier = Modifier
-                .weight(1f)
-                .padding(top = 24.dp)
-        )
+                // Hier zeigt UI Details einer Aufgabe
+                TaskDetail(
+                    task = selectedTask!!,
+                    onBack = { selectedTask = null },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = 24.dp)
+                )
+            }
 
-        // TODO: ┏━ TASK #2.3 | #659
-        // TODO: ┗━ ToDos der Datenbank hinzufügen
+            isAddViewVisible -> {
+                // TODO: ┏━ TASK #2.4 | #660
+                // TODO: ┗━ ToDo erweitern und weitere Views
 
-        // Hier erstellt UI neue Aufgaben
-        TaskAdd(
-            text = taskTitle,
-            onValueChange = { taskTitle = it },
-            onAddTask = onAddTask,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 24.dp)
-        )
+                // Hier zeigt UI größere Eingabeansicht
+                TaskCreateView(
+                    title = taskTitle,
+                    deadline = taskDeadline,
+                    onTitleChange = { taskTitle = it },
+                    onDeadlineChange = { taskDeadline = it },
+                    onAddTask = {
+                        onAddTask(taskTitle, taskDeadline)
+                        taskTitle = ""
+                        taskDeadline = ""
+                        isAddViewVisible = false
+                    },
+                    onBack = { isAddViewVisible = false },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = 24.dp)
+                )
+            }
+
+            else -> {
+                // TODO: ┏━ TASK #2.2 | #658
+                // TODO: ┗━ ToDos aus Datenbank anzeigen
+
+                // Hier zeigt UI gespeicherte Aufgaben
+                TaskList(
+                    tasks = tasks,
+                    onTaskClick = { task -> selectedTask = task },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = 24.dp)
+                )
+
+                // TODO: ┏━ TASK #2.4 | #660
+                // TODO: ┗━ ToDo erweitern und weitere Views
+
+                // Hier öffnet UI neue Aufgabenansicht
+                Button(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 24.dp),
+                    onClick = { isAddViewVisible = true }
+                ) {
+                    Text("Neue ToDo")
+                }
+            }
+        }
     }
 }
 
@@ -195,12 +241,14 @@ fun TaskManagerScreen(
 @Composable
 fun TaskItem(
     task: Task,
+    onTaskClick: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = 6.dp)
+            .clickable { onTaskClick(task) },
         colors = CardDefaults.cardColors(
             containerColor = Color(0xFFE6E8F1)
         ),
@@ -220,6 +268,14 @@ fun TaskItem(
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color(0xFF4D505B)
             )
+
+            if (task.deadline.isNotEmpty()) {
+                Text(
+                    text = task.deadline,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color(0xFF4D505B)
+                )
+            }
         }
     }
 }
@@ -232,13 +288,17 @@ fun TaskItem(
 @Composable
 fun TaskList(
     tasks: List<Task>,
+    onTaskClick: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth()
     ) {
         items(tasks) { task ->
-            TaskItem(task = task)
+            TaskItem(
+                task = task,
+                onTaskClick = onTaskClick
+            )
         }
     }
 }
@@ -252,7 +312,7 @@ fun TaskList(
 fun TaskAdd(
     text: String,
     onValueChange: (String) -> Unit,
-    onAddTask: (String) -> Unit,
+    onAddTask: (String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -272,11 +332,117 @@ fun TaskAdd(
 
         Button(
             onClick = {
-                onAddTask(text)
+                onAddTask(text, "")
                 onValueChange("")
             }
         ) {
             Text("ToDo erstellen")
+        }
+    }
+}
+
+
+// TODO: ┏━ TASK #2.4 | #660
+// TODO: ┗━ ToDo erweitern und weitere Views
+
+// Hier sammelt UI mehr Aufgabendaten
+@Composable
+fun TaskCreateView(
+    title: String,
+    deadline: String,
+    onTitleChange: (String) -> Unit,
+    onDeadlineChange: (String) -> Unit,
+    onAddTask: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "Neue ToDo",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Color(0xFF24232B)
+        )
+
+        TextField(
+            value = title,
+            onValueChange = onTitleChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 18.dp),
+            placeholder = {
+                Text("Titel eingeben...")
+            }
+        )
+
+        TextField(
+            value = deadline,
+            onValueChange = onDeadlineChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+            placeholder = {
+                Text("Deadline eingeben...")
+            }
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Button(onClick = onBack) {
+                Text("Zurück")
+            }
+
+            Button(onClick = onAddTask) {
+                Text("ToDo erstellen")
+            }
+        }
+    }
+}
+
+
+// TODO: ┏━ TASK #2.4 | #660
+// TODO: ┗━ ToDo erweitern und weitere Views
+
+// Hier zeigt UI Aufgabendetails
+@Composable
+fun TaskDetail(
+    task: Task,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "ToDo Details",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Color(0xFF24232B)
+        )
+
+        Text(
+            modifier = Modifier.padding(top = 18.dp),
+            text = "Titel: ${task.title}",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color(0xFF4D505B)
+        )
+
+        Text(
+            modifier = Modifier.padding(top = 10.dp),
+            text = "Deadline: ${task.deadline.ifEmpty { "Keine Deadline" }}",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color(0xFF4D505B)
+        )
+
+        Button(
+            modifier = Modifier.padding(top = 18.dp),
+            onClick = onBack
+        ) {
+            Text("Zurück")
         }
     }
 }
@@ -290,10 +456,10 @@ fun TaskManagerScreenPreview() {
             showDoneTasks = false,
             appStartCount = 3,
             tasks = listOf(
-                Task(title = "E-Mail beantworten"),
-                Task(title = "Meeting planen")
+                Task(title = "E-Mail beantworten", deadline = "25.07.2026"),
+                Task(title = "Meeting planen", deadline = "26.07.2026")
             ),
-            onAddTask = {},
+            onAddTask = { _, _ -> },
             onShowDoneTasksChange = {}
         )
     }

@@ -117,12 +117,16 @@ class MainViewModel(
     // TODO: ┗━ ToDos der Datenbank hinzufügen
 
     // Hier speichert ViewModel neue Aufgaben
-    fun addTask(title: String) {
+    fun addTask(title: String, deadline: String) {
         val trimmedTitle = title.trim()
+        val trimmedDeadline = deadline.trim()
 
         if (trimmedTitle.isNotEmpty()) {
             viewModelScope.launch {
-                val task = Task(title = trimmedTitle)
+                val task = Task(
+                    title = trimmedTitle,
+                    deadline = trimmedDeadline
+                )
                 taskDao.insertTask(task)
             }
         }

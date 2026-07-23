@@ -31,5 +31,11 @@ import androidx.room.PrimaryKey
 data class Task(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
-    val title: String
+    val title: String,
+
+    // TODO: ┏━ TASK #2.4 | #660
+    // TODO: ┗━ ToDo erweitern und weitere Views
+
+    // Hier speichert Entity optionale Frist
+    val deadline: String = ""
 )
