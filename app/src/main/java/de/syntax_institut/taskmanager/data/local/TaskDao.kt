@@ -1,0 +1,44 @@
+package de.syntax_institut.taskmanager.data.local
+
+// app/src/main/java/de/syntax_institut/taskmanager/data/local/TaskDao.kt
+// TaskDao
+//
+// Created by Arjang Khademi on 23.07.2026
+/*
+  ╔════════════════════════════════════════════════════════╗
+  ║  █████╗ ██████╗      ██╗ ██╗  ██╗ ███╗   ██╗  ██████╗  ║
+  ║ ██╔══██╗██╔══██╗     ██║ ██║  ██║ ████╗  ██║ ██╔════╝  ║
+  ║ ███████║██████╔╝     ██║ ███████║ ██╔██╗ ██║ ██║  ███╗ ║
+  ║ ██╔══██║██╔══██╗██   ██║ ╚════██║ ██║╚██╗██║ ██║   ██║ ║
+  ║ ██║  ██║██║  ██║╚█████╔╝      ██║ ██║ ╚████║ ╚██████╔╝ ║
+  ║ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚════╝       ╚═╝ ╚═╝  ╚═══╝  ╚═════╝  ║
+  ╚═════════════════════════════════════════ [ DEV TAG ] ══╝
+*/
+
+// TODO: ╔══ [ TaskManager ] ══╗
+// TODO: ║     TaskDao.kt      ║
+// TODO: ╚═════════════════════╝
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+
+// TODO: ┏━ TASK #2.1 | #657
+// TODO: ┗━ Datenbank einrichten
+
+// Hier bündelt DAO Datenbankzugriffe
+@Dao
+interface TaskDao {
+
+    @Query("SELECT * FROM tasks")
+    fun getAllTasks(): Flow<List<Task>>
+
+    @Insert
+    suspend fun insertTask(task: Task)
+
+    @Delete
+    suspend fun deleteTask(task: Task)
+}
