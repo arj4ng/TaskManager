@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
                     appStartCount = appStartCount,
                     tasks = tasks,
                     onAddTask = mainViewModel::addTask,
+                    onDeleteTask = mainViewModel::deleteTask,
                     onShowDoneTasksChange = mainViewModel::updateShowDoneTasks
                 )
             }
@@ -114,6 +115,7 @@ fun TaskManagerScreen(
     appStartCount: Int,
     tasks: List<Task>,
     onAddTask: (String, String) -> Unit,
+    onDeleteTask: (Task) -> Unit,
     onShowDoneTasksChange: (Boolean) -> Unit
 ) {
     var taskTitle by remember { mutableStateOf("") }
@@ -173,6 +175,10 @@ fun TaskManagerScreen(
                 // Hier zeigt UI Details einer Aufgabe
                 TaskDetail(
                     task = selectedTask!!,
+                    onDeleteTask = { task ->
+                        onDeleteTask(task)
+                        selectedTask = null
+                    },
                     onBack = { selectedTask = null },
                     modifier = Modifier
                         .weight(1f)
@@ -211,6 +217,7 @@ fun TaskManagerScreen(
                 TaskList(
                     tasks = tasks,
                     onTaskClick = { task -> selectedTask = task },
+                    onDeleteTask = onDeleteTask,
                     modifier = Modifier
                         .weight(1f)
                         .padding(top = 24.dp)
@@ -242,6 +249,7 @@ fun TaskManagerScreen(
 fun TaskItem(
     task: Task,
     onTaskClick: (Task) -> Unit,
+    onDeleteTask: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -276,6 +284,19 @@ fun TaskItem(
                     color = Color(0xFF4D505B)
                 )
             }
+
+            // TODO: ┏━ TASK #3.1 | #661
+            // TODO: ┗━ ToDos entfernen
+
+            // Hier löscht UI gewählte Aufgabe
+            Text(
+                modifier = Modifier
+                    .padding(start = 18.dp)
+                    .clickable { onDeleteTask(task) },
+                text = "Löschen",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color(0xFF4D505B)
+            )
         }
     }
 }
@@ -289,6 +310,7 @@ fun TaskItem(
 fun TaskList(
     tasks: List<Task>,
     onTaskClick: (Task) -> Unit,
+    onDeleteTask: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -297,7 +319,8 @@ fun TaskList(
         items(tasks) { task ->
             TaskItem(
                 task = task,
-                onTaskClick = onTaskClick
+                onTaskClick = onTaskClick,
+                onDeleteTask = onDeleteTask
             )
         }
     }
@@ -412,6 +435,7 @@ fun TaskCreateView(
 @Composable
 fun TaskDetail(
     task: Task,
+    onDeleteTask: (Task) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -438,11 +462,23 @@ fun TaskDetail(
             color = Color(0xFF4D505B)
         )
 
-        Button(
-            modifier = Modifier.padding(top = 18.dp),
-            onClick = onBack
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Zurück")
+            Button(onClick = onBack) {
+                Text("Zurück")
+            }
+
+            // TODO: ┏━ TASK #3.1 | #661
+            // TODO: ┗━ ToDos entfernen
+
+            // Hier löscht Detailansicht Aufgabe
+            Button(onClick = { onDeleteTask(task) }) {
+                Text("Löschen")
+            }
         }
     }
 }
@@ -460,6 +496,7 @@ fun TaskManagerScreenPreview() {
                 Task(title = "Meeting planen", deadline = "26.07.2026")
             ),
             onAddTask = { _, _ -> },
+            onDeleteTask = {},
             onShowDoneTasksChange = {}
         )
     }

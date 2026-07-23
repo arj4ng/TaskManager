@@ -131,6 +131,16 @@ class MainViewModel(
             }
         }
     }
+
+    // TODO: ┏━ TASK #3.1 | #661
+    // TODO: ┗━ ToDos entfernen
+
+    // Hier löscht ViewModel Aufgaben aus Datenbank
+    fun deleteTask(task: Task) {
+        viewModelScope.launch {
+            taskDao.deleteTask(task)
+        }
+    }
 }
 
 
