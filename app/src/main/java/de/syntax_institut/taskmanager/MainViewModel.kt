@@ -104,6 +104,17 @@ class MainViewModel(
             initialValue = emptyList()
         )
 
+    // TODO: ┏━ TASK #4.4 | #668
+    // TODO: ┗━ Mehrere User und ToDos verwalten
+
+    // Hier lädt ViewModel alle Nutzer
+    val users: StateFlow<List<User>> = userDao.getAllUsers()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+
     // TODO: ┏━ TASK #1.4 | #656
     // TODO: ┗━ App-Aufrufe tracken und anzeigen
 
@@ -147,7 +158,7 @@ class MainViewModel(
     // TODO: ┗━ ToDos der Datenbank hinzufügen
 
     // Hier speichert ViewModel neue Aufgaben
-    fun addTask(title: String, deadline: String) {
+    fun addTask(title: String, deadline: String, userId: Int = 0) {
         val trimmedTitle = title.trim()
         val trimmedDeadline = deadline.trim()
 
@@ -155,7 +166,8 @@ class MainViewModel(
             viewModelScope.launch {
                 val task = Task(
                     title = trimmedTitle,
-                    deadline = trimmedDeadline
+                    deadline = trimmedDeadline,
+                    userId = userId
                 )
                 taskDao.insertTask(task)
             }
@@ -213,6 +225,25 @@ class MainViewModel(
                 name = "Bob"
             )
             userDao.insertUser(user)
+        }
+    }
+
+    // TODO: ┏━ TASK #4.4 | #668
+    // TODO: ┗━ Mehrere User und ToDos verwalten
+
+    // Hier erstellt ViewModel weitere Nutzer
+    fun addUser(name: String) {
+        val trimmedName = name.trim()
+
+        if (trimmedName.isNotEmpty()) {
+            viewModelScope.launch {
+                val nextUserId = (users.value.maxOfOrNull { user -> user.id } ?: 0) + 1
+                val user = User(
+                    id = nextUserId,
+                    name = trimmedName
+                )
+                userDao.insertUser(user)
+            }
         }
     }
 }

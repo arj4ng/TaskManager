@@ -37,6 +37,13 @@ interface UserDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertUser(user: User)
 
+    // TODO: ┏━ TASK #4.4 | #668
+    // TODO: ┗━ Mehrere User und ToDos verwalten
+
+    // Hier lädt DAO alle Nutzer
+    @Query("SELECT * FROM users")
+    fun getAllUsers(): Flow<List<User>>
+
     // TODO: ┏━ TASK #4.2 | #666
     // TODO: ┗━ Beziehung erstellen
 

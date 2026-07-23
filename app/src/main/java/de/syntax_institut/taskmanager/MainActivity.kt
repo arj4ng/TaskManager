@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.preferencesDataStore
 import de.syntax_institut.taskmanager.data.local.Task
 import de.syntax_institut.taskmanager.data.local.TaskDatabase
+import de.syntax_institut.taskmanager.data.local.User
 import de.syntax_institut.taskmanager.data.local.UserWithTasks
 import de.syntax_institut.taskmanager.ui.theme.TaskManagerTheme
 
@@ -97,6 +98,7 @@ class MainActivity : ComponentActivity() {
                 val tasks by mainViewModel.tasks.collectAsState()
                 val doneTasks by mainViewModel.doneTasks.collectAsState()
                 val usersWithTasks by mainViewModel.usersWithTasks.collectAsState()
+                val users by mainViewModel.users.collectAsState()
 
                 // TODO: ┏━ TASK #4.2 | #666
                 // TODO: ┗━ Beziehung erstellen
@@ -109,8 +111,10 @@ class MainActivity : ComponentActivity() {
                     appStartCount = appStartCount,
                     tasks = tasks,
                     doneTasks = doneTasks,
+                    users = users,
                     usersWithTasks = usersWithTasks,
                     onAddTask = mainViewModel::addTask,
+                    onAddUser = mainViewModel::addUser,
                     onDeleteTask = mainViewModel::deleteTask,
                     onToggleTaskDone = mainViewModel::toggleTaskDone,
                     onUpdateTask = mainViewModel::updateTask,
@@ -132,8 +136,10 @@ fun TaskManagerScreen(
     appStartCount: Int,
     tasks: List<Task>,
     doneTasks: List<Task>,
+    users: List<User>,
     usersWithTasks: List<UserWithTasks>,
-    onAddTask: (String, String) -> Unit,
+    onAddTask: (String, String, Int) -> Unit,
+    onAddUser: (String) -> Unit,
     onDeleteTask: (Task) -> Unit,
     onToggleTaskDone: (Task) -> Unit,
     onUpdateTask: (Task, String, String) -> Unit,
@@ -141,6 +147,8 @@ fun TaskManagerScreen(
 ) {
     var taskTitle by remember { mutableStateOf("") }
     var taskDeadline by remember { mutableStateOf("") }
+    var userName by remember { mutableStateOf("") }
+    var selectedUserId by remember { mutableStateOf(0) }
     var isAddViewVisible by remember { mutableStateOf(false) }
     var selectedTask by remember { mutableStateOf<Task?>(null) }
     var editedTask by remember { mutableStateOf<Task?>(null) }
@@ -250,10 +258,13 @@ fun TaskManagerScreen(
                 TaskCreateView(
                     title = taskTitle,
                     deadline = taskDeadline,
+                    users = users,
+                    selectedUserId = selectedUserId,
                     onTitleChange = { taskTitle = it },
                     onDeadlineChange = { taskDeadline = it },
+                    onSelectedUserChange = { userId -> selectedUserId = userId },
                     onAddTask = {
-                        onAddTask(taskTitle, taskDeadline)
+                        onAddTask(taskTitle, taskDeadline, selectedUserId)
                         taskTitle = ""
                         taskDeadline = ""
                         isAddViewVisible = false
@@ -296,6 +307,22 @@ fun TaskManagerScreen(
                         modifier = Modifier
                             .weight(1f)
                             .padding(top = 18.dp)
+                    )
+
+                    // TODO: ┏━ TASK #4.4 | #668
+                    // TODO: ┗━ Mehrere User und ToDos verwalten
+
+                    // Hier erstellt UI neue Nutzer
+                    UserAdd(
+                        name = userName,
+                        onNameChange = { userName = it },
+                        onAddUser = {
+                            onAddUser(userName)
+                            userName = ""
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp)
                     )
                 }
 
@@ -428,18 +455,11 @@ fun UserTaskList(
     usersWithTasks: List<UserWithTasks>,
     modifier: Modifier = Modifier
 ) {
-    val bobTasks = usersWithTasks
-        .firstOrNull { userWithTasks ->
-            userWithTasks.user.id == 0
-        }
-        ?.tasks
-        ?: emptyList()
-
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
         Text(
-            text = "ToDos von Bob:",
+            text = "ToDos der User:",
             style = MaterialTheme.typography.headlineSmall,
             color = Color(0xFF24232B)
         )
@@ -450,26 +470,77 @@ fun UserTaskList(
                 .weight(1f)
                 .padding(top = 12.dp)
         ) {
-            items(bobTasks) { task ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFFE6E8F1)
-                    ),
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 4.dp
-                    )
-                ) {
+            items(usersWithTasks) { userWithTasks ->
+                Text(
+                    modifier = Modifier.padding(top = 8.dp),
+                    text = userWithTasks.user.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color(0xFF24232B)
+                )
+
+                userWithTasks.tasks.forEach { task ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFFE6E8F1)
+                        ),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 4.dp
+                        )
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(18.dp),
+                            text = if (task.isDone) "[erledigt] ${task.title}" else task.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color(0xFF4D505B)
+                        )
+                    }
+                }
+
+                if (userWithTasks.tasks.isEmpty()) {
                     Text(
-                        modifier = Modifier.padding(18.dp),
-                        text = if (task.isDone) "[erledigt] ${task.title}" else task.title,
+                        modifier = Modifier.padding(top = 6.dp, bottom = 6.dp),
+                        text = "Keine ToDos",
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color(0xFF4D505B)
                     )
                 }
             }
+        }
+    }
+}
+
+
+// TODO: ┏━ TASK #4.4 | #668
+// TODO: ┗━ Mehrere User und ToDos verwalten
+
+// Hier nimmt UI neue Nutzer an
+@Composable
+fun UserAdd(
+    name: String,
+    onNameChange: (String) -> Unit,
+    onAddUser: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextField(
+            value = name,
+            onValueChange = onNameChange,
+            modifier = Modifier.weight(1f),
+            placeholder = {
+                Text("Name eingeben...")
+            }
+        )
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        Button(onClick = onAddUser) {
+            Text("User erstellen")
         }
     }
 }
@@ -521,8 +592,11 @@ fun TaskAdd(
 fun TaskCreateView(
     title: String,
     deadline: String,
+    users: List<User>,
+    selectedUserId: Int,
     onTitleChange: (String) -> Unit,
     onDeadlineChange: (String) -> Unit,
+    onSelectedUserChange: (Int) -> Unit,
     onAddTask: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -557,6 +631,32 @@ fun TaskCreateView(
                 Text("Deadline eingeben...")
             }
         )
+
+        // TODO: ┏━ TASK #4.4 | #668
+        // TODO: ┗━ Mehrere User und ToDos verwalten
+
+        // Hier wählt UI Nutzer für Aufgabe
+        Text(
+            modifier = Modifier.padding(top = 18.dp),
+            text = "User auswählen:",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color(0xFF24232B)
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            users.forEach { user ->
+                Button(
+                    onClick = { onSelectedUserChange(user.id) }
+                ) {
+                    Text(if (user.id == selectedUserId) "[${user.name}]" else user.name)
+                }
+            }
+        }
 
         Row(
             modifier = Modifier
@@ -734,8 +834,13 @@ fun TaskManagerScreenPreview() {
             doneTasks = listOf(
                 Task(title = "Haare schneiden", deadline = "27.07.2026", isDone = true)
             ),
+            users = listOf(
+                User(id = 0, name = "Bob"),
+                User(id = 1, name = "Anna")
+            ),
             usersWithTasks = emptyList(),
-            onAddTask = { _, _ -> },
+            onAddTask = { _, _, _ -> },
+            onAddUser = {},
             onDeleteTask = {},
             onToggleTaskDone = {},
             onUpdateTask = { _, _, _ -> },
