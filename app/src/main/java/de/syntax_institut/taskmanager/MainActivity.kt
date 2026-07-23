@@ -100,6 +100,7 @@ class MainActivity : ComponentActivity() {
                     onAddTask = mainViewModel::addTask,
                     onDeleteTask = mainViewModel::deleteTask,
                     onToggleTaskDone = mainViewModel::toggleTaskDone,
+                    onUpdateTask = mainViewModel::updateTask,
                     onShowDoneTasksChange = mainViewModel::updateShowDoneTasks
                 )
             }
@@ -121,12 +122,16 @@ fun TaskManagerScreen(
     onAddTask: (String, String) -> Unit,
     onDeleteTask: (Task) -> Unit,
     onToggleTaskDone: (Task) -> Unit,
+    onUpdateTask: (Task, String, String) -> Unit,
     onShowDoneTasksChange: (Boolean) -> Unit
 ) {
     var taskTitle by remember { mutableStateOf("") }
     var taskDeadline by remember { mutableStateOf("") }
     var isAddViewVisible by remember { mutableStateOf(false) }
     var selectedTask by remember { mutableStateOf<Task?>(null) }
+    var editedTask by remember { mutableStateOf<Task?>(null) }
+    var editTitle by remember { mutableStateOf("") }
+    var editDeadline by remember { mutableStateOf("") }
     val visibleTasks = if (showDoneTasks) doneTasks else tasks
 
     Column(
@@ -174,6 +179,27 @@ fun TaskManagerScreen(
         )
 
         when {
+            editedTask != null -> {
+                // TODO: ┏━ TASK #3.4 | #664
+                // TODO: ┗━ ToDos bearbeiten
+
+                // Hier zeigt UI Bearbeitungsansicht
+                TaskEditView(
+                    title = editTitle,
+                    deadline = editDeadline,
+                    onTitleChange = { editTitle = it },
+                    onDeadlineChange = { editDeadline = it },
+                    onSaveTask = {
+                        onUpdateTask(editedTask!!, editTitle, editDeadline)
+                        editedTask = null
+                    },
+                    onBack = { editedTask = null },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = 24.dp)
+                )
+            }
+
             selectedTask != null -> {
                 // TODO: ┏━ TASK #2.4 | #660
                 // TODO: ┗━ ToDo erweitern und weitere Views
@@ -188,6 +214,12 @@ fun TaskManagerScreen(
                     onToggleTaskDone = { task ->
                         onToggleTaskDone(task)
                         selectedTask = task.copy(isDone = !task.isDone)
+                    },
+                    onEditTask = { task ->
+                        editTitle = task.title
+                        editDeadline = task.deadline
+                        editedTask = task
+                        selectedTask = null
                     },
                     onBack = { selectedTask = null },
                     modifier = Modifier
@@ -228,6 +260,11 @@ fun TaskManagerScreen(
                     tasks = visibleTasks,
                     onTaskClick = onToggleTaskDone,
                     onDeleteTask = onDeleteTask,
+                    onEditTask = { task ->
+                        editTitle = task.title
+                        editDeadline = task.deadline
+                        editedTask = task
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .padding(top = 24.dp)
@@ -260,6 +297,7 @@ fun TaskItem(
     task: Task,
     onTaskClick: (Task) -> Unit,
     onDeleteTask: (Task) -> Unit,
+    onEditTask: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -295,6 +333,19 @@ fun TaskItem(
                 )
             }
 
+            // TODO: ┏━ TASK #3.4 | #664
+            // TODO: ┗━ ToDos bearbeiten
+
+            // Hier öffnet UI Bearbeitung
+            Text(
+                modifier = Modifier
+                    .padding(start = 18.dp)
+                    .clickable { onEditTask(task) },
+                text = "Bearbeiten",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color(0xFF4D505B)
+            )
+
             // TODO: ┏━ TASK #3.1 | #661
             // TODO: ┗━ ToDos entfernen
 
@@ -321,6 +372,7 @@ fun TaskList(
     tasks: List<Task>,
     onTaskClick: (Task) -> Unit,
     onDeleteTask: (Task) -> Unit,
+    onEditTask: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -330,7 +382,8 @@ fun TaskList(
             TaskItem(
                 task = task,
                 onTaskClick = onTaskClick,
-                onDeleteTask = onDeleteTask
+                onDeleteTask = onDeleteTask,
+                onEditTask = onEditTask
             )
         }
     }
@@ -438,6 +491,69 @@ fun TaskCreateView(
 }
 
 
+// TODO: ┏━ TASK #3.4 | #664
+// TODO: ┗━ ToDos bearbeiten
+
+// Hier bearbeitet UI Aufgabendaten
+@Composable
+fun TaskEditView(
+    title: String,
+    deadline: String,
+    onTitleChange: (String) -> Unit,
+    onDeadlineChange: (String) -> Unit,
+    onSaveTask: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "ToDo bearbeiten",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Color(0xFF24232B)
+        )
+
+        TextField(
+            value = title,
+            onValueChange = onTitleChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 18.dp),
+            placeholder = {
+                Text("Titel eingeben...")
+            }
+        )
+
+        TextField(
+            value = deadline,
+            onValueChange = onDeadlineChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+            placeholder = {
+                Text("Deadline eingeben...")
+            }
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Button(onClick = onBack) {
+                Text("Zurück")
+            }
+
+            Button(onClick = onSaveTask) {
+                Text("Speichern")
+            }
+        }
+    }
+}
+
+
 // TODO: ┏━ TASK #2.4 | #660
 // TODO: ┗━ ToDo erweitern und weitere Views
 
@@ -447,6 +563,7 @@ fun TaskDetail(
     task: Task,
     onDeleteTask: (Task) -> Unit,
     onToggleTaskDone: (Task) -> Unit,
+    onEditTask: (Task) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -498,6 +615,14 @@ fun TaskDetail(
                 Text(if (task.isDone) "Öffnen" else "Erledigt")
             }
 
+            // TODO: ┏━ TASK #3.4 | #664
+            // TODO: ┗━ ToDos bearbeiten
+
+            // Hier öffnet Detailansicht Bearbeitung
+            Button(onClick = { onEditTask(task) }) {
+                Text("Bearbeiten")
+            }
+
             // TODO: ┏━ TASK #3.1 | #661
             // TODO: ┗━ ToDos entfernen
 
@@ -527,6 +652,7 @@ fun TaskManagerScreenPreview() {
             onAddTask = { _, _ -> },
             onDeleteTask = {},
             onToggleTaskDone = {},
+            onUpdateTask = { _, _, _ -> },
             onShowDoneTasksChange = {}
         )
     }

@@ -163,6 +163,25 @@ class MainViewModel(
             taskDao.updateTask(updatedTask)
         }
     }
+
+    // TODO: ┏━ TASK #3.4 | #664
+    // TODO: ┗━ ToDos bearbeiten
+
+    // Hier speichert ViewModel bearbeitete Aufgabe
+    fun updateTask(task: Task, title: String, deadline: String) {
+        val trimmedTitle = title.trim()
+        val trimmedDeadline = deadline.trim()
+
+        if (trimmedTitle.isNotEmpty()) {
+            viewModelScope.launch {
+                val updatedTask = task.copy(
+                    title = trimmedTitle,
+                    deadline = trimmedDeadline
+                )
+                taskDao.updateTask(updatedTask)
+            }
+        }
+    }
 }
 
 
