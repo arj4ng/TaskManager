@@ -37,5 +37,11 @@ data class Task(
     // TODO: ┗━ ToDo erweitern und weitere Views
 
     // Hier speichert Entity optionale Frist
-    val deadline: String = ""
+    val deadline: String = "",
+
+    // TODO: ┏━ TASK #3.2 | #662
+    // TODO: ┗━ ToDos updaten
+
+    // Hier speichert Entity erledigten Zustand
+    val isDone: Boolean = false
 )

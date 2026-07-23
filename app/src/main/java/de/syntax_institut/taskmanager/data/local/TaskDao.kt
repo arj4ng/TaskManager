@@ -23,6 +23,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 
@@ -41,4 +42,11 @@ interface TaskDao {
 
     @Delete
     suspend fun deleteTask(task: Task)
+
+    // TODO: ┏━ TASK #3.2 | #662
+    // TODO: ┗━ ToDos updaten
+
+    // Hier aktualisiert DAO eine Aufgabe
+    @Update
+    suspend fun updateTask(task: Task)
 }

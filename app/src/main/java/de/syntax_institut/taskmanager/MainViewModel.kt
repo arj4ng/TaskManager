@@ -141,6 +141,17 @@ class MainViewModel(
             taskDao.deleteTask(task)
         }
     }
+
+    // TODO: ┏━ TASK #3.2 | #662
+    // TODO: ┗━ ToDos updaten
+
+    // Hier wechselt ViewModel erledigten Zustand
+    fun toggleTaskDone(task: Task) {
+        viewModelScope.launch {
+            val updatedTask = task.copy(isDone = !task.isDone)
+            taskDao.updateTask(updatedTask)
+        }
+    }
 }
 
 

@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
                     tasks = tasks,
                     onAddTask = mainViewModel::addTask,
                     onDeleteTask = mainViewModel::deleteTask,
+                    onToggleTaskDone = mainViewModel::toggleTaskDone,
                     onShowDoneTasksChange = mainViewModel::updateShowDoneTasks
                 )
             }
@@ -116,6 +117,7 @@ fun TaskManagerScreen(
     tasks: List<Task>,
     onAddTask: (String, String) -> Unit,
     onDeleteTask: (Task) -> Unit,
+    onToggleTaskDone: (Task) -> Unit,
     onShowDoneTasksChange: (Boolean) -> Unit
 ) {
     var taskTitle by remember { mutableStateOf("") }
@@ -179,6 +181,10 @@ fun TaskManagerScreen(
                         onDeleteTask(task)
                         selectedTask = null
                     },
+                    onToggleTaskDone = { task ->
+                        onToggleTaskDone(task)
+                        selectedTask = task.copy(isDone = !task.isDone)
+                    },
                     onBack = { selectedTask = null },
                     modifier = Modifier
                         .weight(1f)
@@ -216,7 +222,7 @@ fun TaskManagerScreen(
                 // Hier zeigt UI gespeicherte Aufgaben
                 TaskList(
                     tasks = tasks,
-                    onTaskClick = { task -> selectedTask = task },
+                    onTaskClick = onToggleTaskDone,
                     onDeleteTask = onDeleteTask,
                     modifier = Modifier
                         .weight(1f)
@@ -271,7 +277,7 @@ fun TaskItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = task.title,
+                text = if (task.isDone) "[erledigt] ${task.title}" else task.title,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color(0xFF4D505B)
@@ -436,6 +442,7 @@ fun TaskCreateView(
 fun TaskDetail(
     task: Task,
     onDeleteTask: (Task) -> Unit,
+    onToggleTaskDone: (Task) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -462,6 +469,13 @@ fun TaskDetail(
             color = Color(0xFF4D505B)
         )
 
+        Text(
+            modifier = Modifier.padding(top = 10.dp),
+            text = if (task.isDone) "Status: Erledigt" else "Status: Offen",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color(0xFF4D505B)
+        )
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -470,6 +484,14 @@ fun TaskDetail(
         ) {
             Button(onClick = onBack) {
                 Text("Zurück")
+            }
+
+            // TODO: ┏━ TASK #3.2 | #662
+            // TODO: ┗━ ToDos updaten
+
+            // Hier wechselt Detailansicht erledigten Zustand
+            Button(onClick = { onToggleTaskDone(task) }) {
+                Text(if (task.isDone) "Öffnen" else "Erledigt")
             }
 
             // TODO: ┏━ TASK #3.1 | #661
@@ -497,6 +519,7 @@ fun TaskManagerScreenPreview() {
             ),
             onAddTask = { _, _ -> },
             onDeleteTask = {},
+            onToggleTaskDone = {},
             onShowDoneTasksChange = {}
         )
     }
