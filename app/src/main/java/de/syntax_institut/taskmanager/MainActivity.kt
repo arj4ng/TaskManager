@@ -1,27 +1,121 @@
 package de.syntax_institut.taskmanager
 
+// app/src/main/java/de/syntax_institut/taskmanager/MainActivity.kt
+// MainActivity
+//
+// Created by Arjang Khademi on 23.07.2026
+/*
+  ╔════════════════════════════════════════════════════════╗
+  ║  █████╗ ██████╗      ██╗ ██╗  ██╗ ███╗   ██╗  ██████╗  ║
+  ║ ██╔══██╗██╔══██╗     ██║ ██║  ██║ ████╗  ██║ ██╔════╝  ║
+  ║ ███████║██████╔╝     ██║ ███████║ ██╔██╗ ██║ ██║  ███╗ ║
+  ║ ██╔══██║██╔══██╗██   ██║ ╚════██║ ██║╚██╗██║ ██║   ██║ ║
+  ║ ██║  ██║██║  ██║╚█████╔╝      ██║ ██║ ╚████║ ╚██████╔╝ ║
+  ║ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚════╝       ╚═╝ ╚═╝  ╚═══╝  ╚═════╝  ║
+  ╚═════════════════════════════════════════ [ DEV TAG ] ══╝
+*/
+
+// TODO: ╔══ [ TaskManager ] ══╗
+// TODO: ║   MainActivity.kt   ║
+// TODO: ╚═════════════════════╝
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
+import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.preferencesDataStore
 import de.syntax_institut.taskmanager.ui.theme.TaskManagerTheme
 
+val ComponentActivity.dataStore by preferencesDataStore(name = "user_settings")
+
+
+// TODO: ┏━ TASK #1.1 | #653
+// TODO: ┗━ Datastore einrichten
+
+// Hier verbindet Activity UI mit Datastore
 class MainActivity : ComponentActivity() {
+    private val mainViewModel: MainViewModel by viewModels {
+        MainViewModelFactory(dataStore)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             TaskManagerTheme {
+                val showDoneTasks by mainViewModel.showDoneTasks.collectAsState()
 
+                TaskManagerScreen(
+                    showDoneTasks = showDoneTasks,
+                    onShowDoneTasksChange = mainViewModel::updateShowDoneTasks
+                )
             }
         }
+    }
+}
+
+
+// TODO: ┏━ TASK #1.1 | #653
+// TODO: ┗━ UI erstellen und Datastore einrichten
+
+// Hier zeigt UI aktuellen Filterzustand
+@Composable
+fun TaskManagerScreen(
+    showDoneTasks: Boolean,
+    onShowDoneTasksChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFAF8FF))
+            .padding(start = 18.dp, top = 92.dp, end = 18.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = if (showDoneTasks) "Erledigte Todo's" else "Alle ToDo's",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Color(0xFF24232B)
+        )
+
+        Switch(
+            checked = showDoneTasks,
+            onCheckedChange = onShowDoneTasksChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = Color(0xFF314C84),
+                uncheckedThumbColor = Color(0xFF6B6D76),
+                uncheckedTrackColor = Color(0xFFE2E3EC),
+                uncheckedBorderColor = Color(0xFF6B6D76)
+            )
+        )
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun TaskManagerScreenPreview() {
+    TaskManagerTheme {
+        TaskManagerScreen(
+            showDoneTasks = false,
+            onShowDoneTasksChange = {}
+        )
     }
 }
