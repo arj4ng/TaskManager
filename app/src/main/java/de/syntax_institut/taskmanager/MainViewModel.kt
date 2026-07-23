@@ -27,6 +27,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import de.syntax_institut.taskmanager.data.local.Task
+import de.syntax_institut.taskmanager.data.local.TaskDao
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -39,7 +41,8 @@ import kotlinx.coroutines.launch
 
 // Hier hält ViewModel den Datastore bereit
 class MainViewModel(
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
+    private val taskDao: TaskDao
 ) : ViewModel() {
 
     private val showDoneTasksKey = booleanPreferencesKey("show_done_tasks")
@@ -58,6 +61,17 @@ class MainViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = false
+        )
+
+    // TODO: ┏━ TASK #2.2 | #658
+    // TODO: ┗━ ToDos aus Datenbank anzeigen
+
+    // Hier lädt ViewModel alle gespeicherten Aufgaben
+    val tasks: StateFlow<List<Task>> = taskDao.getAllTasks()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
         )
 
     // TODO: ┏━ TASK #1.4 | #656
@@ -106,11 +120,15 @@ class MainViewModel(
 
 // Hier erstellt Factory das ViewModel mit Datastore
 class MainViewModelFactory(
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
+    private val taskDao: TaskDao
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return MainViewModel(dataStore) as T
+        return MainViewModel(
+            dataStore = dataStore,
+            taskDao = taskDao
+        ) as T
     }
 }

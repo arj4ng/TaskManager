@@ -31,6 +31,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -38,11 +42,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.preferencesDataStore
+import de.syntax_institut.taskmanager.data.local.Task
+import de.syntax_institut.taskmanager.data.local.TaskDatabase
 import de.syntax_institut.taskmanager.ui.theme.TaskManagerTheme
 
 val ComponentActivity.dataStore by preferencesDataStore(name = "user_settings")
@@ -54,7 +61,12 @@ val ComponentActivity.dataStore by preferencesDataStore(name = "user_settings")
 // Hier verbindet Activity UI mit Datastore
 class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels {
-        MainViewModelFactory(dataStore)
+        val taskDao = TaskDatabase.getDatabase(this).taskDao()
+
+        MainViewModelFactory(
+            dataStore = dataStore,
+            taskDao = taskDao
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,10 +81,12 @@ class MainActivity : ComponentActivity() {
                 // Hier verbindet UI den Switch mit dem StateFlow
                 val showDoneTasks by mainViewModel.showDoneTasks.collectAsState()
                 val appStartCount by mainViewModel.appStartCount.collectAsState()
+                val tasks by mainViewModel.tasks.collectAsState()
 
                 TaskManagerScreen(
                     showDoneTasks = showDoneTasks,
                     appStartCount = appStartCount,
+                    tasks = tasks,
                     onShowDoneTasksChange = mainViewModel::updateShowDoneTasks
                 )
             }
@@ -89,6 +103,7 @@ class MainActivity : ComponentActivity() {
 fun TaskManagerScreen(
     showDoneTasks: Boolean,
     appStartCount: Int,
+    tasks: List<Task>,
     onShowDoneTasksChange: (Boolean) -> Unit
 ) {
     Column(
@@ -134,6 +149,71 @@ fun TaskManagerScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = Color(0xFF4D505B)
         )
+
+        // TODO: ┏━ TASK #2.2 | #658
+        // TODO: ┗━ ToDos aus Datenbank anzeigen
+
+        // Hier zeigt UI gespeicherte Aufgaben
+        TaskList(
+            tasks = tasks,
+            modifier = Modifier.padding(top = 24.dp)
+        )
+    }
+}
+
+
+// TODO: ┏━ TASK #2.2 | #658
+// TODO: ┗━ ToDos aus Datenbank anzeigen
+
+// Hier zeigt UI eine Aufgabe
+@Composable
+fun TaskItem(
+    task: Task,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFE6E8F1)
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 4.dp
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = task.title,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color(0xFF4D505B)
+            )
+        }
+    }
+}
+
+
+// TODO: ┏━ TASK #2.2 | #658
+// TODO: ┗━ ToDos aus Datenbank anzeigen
+
+// Hier zeigt UI Aufgaben als Liste
+@Composable
+fun TaskList(
+    tasks: List<Task>,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        items(tasks) { task ->
+            TaskItem(task = task)
+        }
     }
 }
 
@@ -145,6 +225,10 @@ fun TaskManagerScreenPreview() {
         TaskManagerScreen(
             showDoneTasks = false,
             appStartCount = 3,
+            tasks = listOf(
+                Task(title = "E-Mail beantworten"),
+                Task(title = "Meeting planen")
+            ),
             onShowDoneTasksChange = {}
         )
     }
