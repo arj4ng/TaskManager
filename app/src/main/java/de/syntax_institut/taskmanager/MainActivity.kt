@@ -60,6 +60,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TaskManagerTheme {
+                // TODO: ┏━ TASK #1.2 | #654
+                // TODO: ┗━ Einstellung laden und anzeigen
+
+                // Hier verbindet UI den Switch mit dem StateFlow
                 val showDoneTasks by mainViewModel.showDoneTasks.collectAsState()
 
                 TaskManagerScreen(

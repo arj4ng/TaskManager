@@ -36,13 +36,18 @@ import kotlinx.coroutines.launch
 // TODO: ┏━ TASK #1.1 | #653
 // TODO: ┗━ Datastore einrichten
 
-// Hier speichert ViewModel den Filterzustand
+// Hier hält ViewModel den Datastore bereit
 class MainViewModel(
     private val dataStore: DataStore<Preferences>
 ) : ViewModel() {
 
     private val showDoneTasksKey = booleanPreferencesKey("show_done_tasks")
 
+
+    // TODO: ┏━ TASK #1.2 | #654
+    // TODO: ┗━ Einstellung laden und anzeigen
+
+    // Hier lädt ViewModel den gespeicherten Switch Zustand
     val showDoneTasks: StateFlow<Boolean> = dataStore.data
         .map { preferences ->
             preferences[showDoneTasksKey] ?: false
