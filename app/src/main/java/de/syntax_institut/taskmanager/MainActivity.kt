@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.preferencesDataStore
 import de.syntax_institut.taskmanager.data.local.Task
 import de.syntax_institut.taskmanager.data.local.TaskDatabase
+import de.syntax_institut.taskmanager.data.local.UserWithTasks
 import de.syntax_institut.taskmanager.ui.theme.TaskManagerTheme
 
 val ComponentActivity.dataStore by preferencesDataStore(name = "user_settings")
@@ -108,6 +109,7 @@ class MainActivity : ComponentActivity() {
                     appStartCount = appStartCount,
                     tasks = tasks,
                     doneTasks = doneTasks,
+                    usersWithTasks = usersWithTasks,
                     onAddTask = mainViewModel::addTask,
                     onDeleteTask = mainViewModel::deleteTask,
                     onToggleTaskDone = mainViewModel::toggleTaskDone,
@@ -130,6 +132,7 @@ fun TaskManagerScreen(
     appStartCount: Int,
     tasks: List<Task>,
     doneTasks: List<Task>,
+    usersWithTasks: List<UserWithTasks>,
     onAddTask: (String, String) -> Unit,
     onDeleteTask: (Task) -> Unit,
     onToggleTaskDone: (Task) -> Unit,
@@ -266,20 +269,35 @@ fun TaskManagerScreen(
                 // TODO: ┏━ TASK #3.3 | #663
                 // TODO: ┗━ Alle erledigten ToDos anzeigen
 
-                // Hier wählt UI passende Aufgabenliste
-                TaskList(
-                    tasks = visibleTasks,
-                    onTaskClick = onToggleTaskDone,
-                    onDeleteTask = onDeleteTask,
-                    onEditTask = { task ->
-                        editTitle = task.title
-                        editDeadline = task.deadline
-                        editedTask = task
-                    },
+                Column(
                     modifier = Modifier
                         .weight(1f)
                         .padding(top = 24.dp)
-                )
+                ) {
+                    // Hier wählt UI passende Aufgabenliste
+                    TaskList(
+                        tasks = visibleTasks,
+                        onTaskClick = onToggleTaskDone,
+                        onDeleteTask = onDeleteTask,
+                        onEditTask = { task ->
+                            editTitle = task.title
+                            editDeadline = task.deadline
+                            editedTask = task
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    // TODO: ┏━ TASK #4.3 | #667
+                    // TODO: ┗━ UI erweitern
+
+                    // Hier zeigt UI Bobs Aufgaben
+                    UserTaskList(
+                        usersWithTasks = usersWithTasks,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(top = 18.dp)
+                    )
+                }
 
                 // TODO: ┏━ TASK #2.4 | #660
                 // TODO: ┗━ ToDo erweitern und weitere Views
@@ -396,6 +414,62 @@ fun TaskList(
                 onDeleteTask = onDeleteTask,
                 onEditTask = onEditTask
             )
+        }
+    }
+}
+
+
+// TODO: ┏━ TASK #4.3 | #667
+// TODO: ┗━ UI erweitern
+
+// Hier zeigt UI Aufgaben vom Nutzer
+@Composable
+fun UserTaskList(
+    usersWithTasks: List<UserWithTasks>,
+    modifier: Modifier = Modifier
+) {
+    val bobTasks = usersWithTasks
+        .firstOrNull { userWithTasks ->
+            userWithTasks.user.id == 0
+        }
+        ?.tasks
+        ?: emptyList()
+
+    Column(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "ToDos von Bob:",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Color(0xFF24232B)
+        )
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(top = 12.dp)
+        ) {
+            items(bobTasks) { task ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFFE6E8F1)
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 4.dp
+                    )
+                ) {
+                    Text(
+                        modifier = Modifier.padding(18.dp),
+                        text = if (task.isDone) "[erledigt] ${task.title}" else task.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color(0xFF4D505B)
+                    )
+                }
+            }
         }
     }
 }
@@ -660,6 +734,7 @@ fun TaskManagerScreenPreview() {
             doneTasks = listOf(
                 Task(title = "Haare schneiden", deadline = "27.07.2026", isDone = true)
             ),
+            usersWithTasks = emptyList(),
             onAddTask = { _, _ -> },
             onDeleteTask = {},
             onToggleTaskDone = {},
