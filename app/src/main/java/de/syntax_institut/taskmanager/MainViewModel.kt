@@ -58,7 +58,10 @@ class MainViewModel(
             initialValue = false
         )
 
-    // Hier speichert App neue Switch Auswahl
+    // TODO: ┏━ TASK #1.3 | #655
+    // TODO: ┗━ Gespeicherten Wert ändern
+
+    // Hier speichert ViewModel neue Switch Auswahl
     fun updateShowDoneTasks(isChecked: Boolean) {
         viewModelScope.launch {
             dataStore.edit { preferences ->

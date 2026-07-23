@@ -98,6 +98,10 @@ fun TaskManagerScreen(
             color = Color(0xFF24232B)
         )
 
+        // TODO: ┏━ TASK #1.3 | #655
+        // TODO: ┗━ Gespeicherten Wert ändern
+
+        // Hier speichert Switch jede Änderung
         Switch(
             checked = showDoneTasks,
             onCheckedChange = onShowDoneTasksChange,
