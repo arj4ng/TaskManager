@@ -90,11 +90,13 @@ class MainActivity : ComponentActivity() {
                 val showDoneTasks by mainViewModel.showDoneTasks.collectAsState()
                 val appStartCount by mainViewModel.appStartCount.collectAsState()
                 val tasks by mainViewModel.tasks.collectAsState()
+                val doneTasks by mainViewModel.doneTasks.collectAsState()
 
                 TaskManagerScreen(
                     showDoneTasks = showDoneTasks,
                     appStartCount = appStartCount,
                     tasks = tasks,
+                    doneTasks = doneTasks,
                     onAddTask = mainViewModel::addTask,
                     onDeleteTask = mainViewModel::deleteTask,
                     onToggleTaskDone = mainViewModel::toggleTaskDone,
@@ -115,6 +117,7 @@ fun TaskManagerScreen(
     showDoneTasks: Boolean,
     appStartCount: Int,
     tasks: List<Task>,
+    doneTasks: List<Task>,
     onAddTask: (String, String) -> Unit,
     onDeleteTask: (Task) -> Unit,
     onToggleTaskDone: (Task) -> Unit,
@@ -124,6 +127,7 @@ fun TaskManagerScreen(
     var taskDeadline by remember { mutableStateOf("") }
     var isAddViewVisible by remember { mutableStateOf(false) }
     var selectedTask by remember { mutableStateOf<Task?>(null) }
+    val visibleTasks = if (showDoneTasks) doneTasks else tasks
 
     Column(
         modifier = Modifier
@@ -216,12 +220,12 @@ fun TaskManagerScreen(
             }
 
             else -> {
-                // TODO: ┏━ TASK #2.2 | #658
-                // TODO: ┗━ ToDos aus Datenbank anzeigen
+                // TODO: ┏━ TASK #3.3 | #663
+                // TODO: ┗━ Alle erledigten ToDos anzeigen
 
-                // Hier zeigt UI gespeicherte Aufgaben
+                // Hier wählt UI passende Aufgabenliste
                 TaskList(
-                    tasks = tasks,
+                    tasks = visibleTasks,
                     onTaskClick = onToggleTaskDone,
                     onDeleteTask = onDeleteTask,
                     modifier = Modifier
@@ -516,6 +520,9 @@ fun TaskManagerScreenPreview() {
             tasks = listOf(
                 Task(title = "E-Mail beantworten", deadline = "25.07.2026"),
                 Task(title = "Meeting planen", deadline = "26.07.2026")
+            ),
+            doneTasks = listOf(
+                Task(title = "Haare schneiden", deadline = "27.07.2026", isDone = true)
             ),
             onAddTask = { _, _ -> },
             onDeleteTask = {},

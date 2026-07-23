@@ -37,6 +37,13 @@ interface TaskDao {
     @Query("SELECT * FROM tasks")
     fun getAllTasks(): Flow<List<Task>>
 
+    // TODO: ┏━ TASK #3.3 | #663
+    // TODO: ┗━ Alle erledigten ToDos anzeigen
+
+    // Hier lädt DAO nur erledigte Aufgaben
+    @Query("SELECT * FROM tasks WHERE isDone = 1")
+    fun getDoneTasks(): Flow<List<Task>>
+
     @Insert
     suspend fun insertTask(task: Task)
 

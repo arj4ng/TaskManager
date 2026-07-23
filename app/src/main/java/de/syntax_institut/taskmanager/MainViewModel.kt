@@ -74,6 +74,17 @@ class MainViewModel(
             initialValue = emptyList()
         )
 
+    // TODO: ┏━ TASK #3.3 | #663
+    // TODO: ┗━ Alle erledigten ToDos anzeigen
+
+    // Hier lädt ViewModel erledigte Aufgaben
+    val doneTasks: StateFlow<List<Task>> = taskDao.getDoneTasks()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+
     // TODO: ┏━ TASK #1.4 | #656
     // TODO: ┗━ App-Aufrufe tracken und anzeigen
 
